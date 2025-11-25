@@ -1,0 +1,5 @@
+rootProject.name = 'bangaloreworkshop'
+
+// Include sections
+include 'section2'
+
