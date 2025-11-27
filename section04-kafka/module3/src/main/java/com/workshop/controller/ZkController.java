@@ -97,7 +97,8 @@ public class ZkController {
     public void elect() {
         try {
             // Try to create /controller node with this broker's ID
-            zookeeperClient.tryCreatingControllerPath(brokerId);
+            //TODO: call zookeeperClient.tryCreatingControllerPath(brokerId);
+            //zookeeperClient.tryCreatingControllerPath(brokerId);
             
             // Success! This broker is now the controller
             this.currentLeader = brokerId;

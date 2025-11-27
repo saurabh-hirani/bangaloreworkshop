@@ -76,7 +76,7 @@ public class ZookeeperClient {
     private void registerBroker(BrokerMetadata broker) {
         String brokerPath = getBrokerPath(broker.id());
         String brokerData = JsonSerDes.toJson(broker);
-        createEphemeralPath(zkClient, brokerPath, brokerData);
+        //TODO: call createEphemeralPath.
     }
 
     /**

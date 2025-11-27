@@ -73,7 +73,7 @@ public class Log {
             long offset = nextOffset.getAndIncrement();
             
             // Write the message to file
-            writeToFile(key, value);
+          //TODO: call writeToFile.
             
             // Store offset -> file position mapping
             offsetIndex.put(offset, position);
