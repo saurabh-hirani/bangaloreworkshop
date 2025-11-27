@@ -1,0 +1,60 @@
+# This template requires Lima v0.7.0 or later
+images:
+# Try to use release-yyyyMMdd image if available. Note that release-yyyyMMdd will be removed after several months.
+- location: "https://cloud.debian.org/images/cloud/bookworm/20241004-1890/debian-12-genericcloud-arm64-20241004-1890.qcow2"
+  arch: "aarch64"
+  digest: "sha512:c33f0c8138a2ba40483bd9021c810b464f2b3152671e6cc2ef89aed9e3ab839517ac1932f30be11a1b6c68b36317d3fd771c0285d27fe50b7e8f022244da1258"
+# Fallback to the latest release image.
+# Hint: run `limactl prune` to invalidate the cache
+- location: "https://cloud.debian.org/images/cloud/bookworm/latest/debian-12-genericcloud-arm64.qcow2"
+  arch: "aarch64"
+cpus: 2
+memory: 2G
+mounts:
+- location: "~/gokube"
+networks:
+  - lima: user-v2
+containerd:
+  system: false
+  user: false
+provision:
+  - mode: user
+    script: |
+      echo '# gokube begin' >> ~/.bashrc
+      echo 'export PATH=$PATH:/Users/$(whoami)/gokube' >> ~/.bashrc
+      echo '# gokube end' >> ~/.bashrc
+  - mode: system
+    script: |
+      #!/bin/bash
+      # Add Docker's official GPG key:
+      apt-get update -y
+      apt-get install -y ca-certificates curl
+      install -m 0755 -d /etc/apt/keyrings
+      curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
+      chmod a+r /etc/apt/keyrings/docker.asc
+
+      # Add the repository to Apt sources:
+      echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | tee /etc/apt/sources.list.d/docker.list > /dev/null
+      apt-get update -y
+      apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+      groupadd docker
+  - mode: user
+    script: |
+      #!/bin/bash
+      sudo usermod -aG docker $(whoami)
+      newgrp docker
+  - mode: system
+    script: |
+      #!/bin/bash
+      set -eux -o pipefail
+      apt-get update -y
+      apt-get install -y net-tools
+probes:
+  - script: |
+      #!/bin/bash
+      set -eux -o pipefail
+      if ! timeout 30s bash -c "until command -v docker >/dev/null 2>&1; do sleep 3; done"; then
+        echo >&2 "docker is not installed yet"
+        exit 1
+      fi
+    hint: See "/var/log/cloud-init-output.log" in the guest
