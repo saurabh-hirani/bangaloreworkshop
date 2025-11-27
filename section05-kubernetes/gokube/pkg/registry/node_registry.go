@@ -38,19 +38,12 @@ func generateKey(prefix, name string) string {
 
 // CreateNode stores a new Node
 func (r *NodeRegistry) CreateNode(ctx context.Context, node *api.Node) error {
-	key := generateKey(nodePrefix, node.Name)
-	existingNode := &api.Node{}
-
-	if err := r.storage.Get(ctx, key, existingNode); err == nil {
-		return fmt.Errorf("%w: %s", ErrNodeAlreadyExists, node.Name)
-	}
-
-	// Validate Node spec
-	if err := node.Validate(); err != nil {
-		return fmt.Errorf("%w: %v", ErrNodeInvalid, err)
-	}
-
-	return r.storage.Create(ctx, key, node)
+	// TODO(student):
+	// 1. Generate an etcd key using nodePrefix and node.Name.
+	// 2. Fail with ErrNodeAlreadyExists if a node is already stored.
+	// 3. Validate the node spec (node.Validate) and map failures to ErrNodeInvalid.
+	// 4. Persist the node via r.storage.Create.
+	panic("implement CreateNode")
 }
 
 // GetNode retrieves a Node by name

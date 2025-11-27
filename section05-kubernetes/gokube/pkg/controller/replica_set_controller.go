@@ -26,59 +26,35 @@ func NewReplicaSetController(rsRegistry *registry.ReplicaSetRegistry, podRegistr
 }
 
 func (rsc *ReplicaSetController) Reconcile(ctx context.Context, rs *api.ReplicaSet) error {
-	// Get current ReplicaSet state
-	currentRS, err := rsc.replicaSetRegistry.Get(ctx, rs.Name)
-	if err != nil {
-		return err
-	}
-
-	// Get all pods
-	allPods, err := rsc.podRegistry.ListPods(ctx)
-	if err != nil {
-		return err
-	}
-
-	// Get active pods for this ReplicaSet
-	activePods, err := rsc.getPodsForReplicaSet(currentRS, allPods, api.IsPodActiveAndOwnedBy)
-	if err != nil {
-		return err
-	}
-
-	// Compare current pod count with desired replica count
-	currentPodCount := len(activePods)
-	desiredPodCount := int(currentRS.Spec.Replicas)
-
-	if currentPodCount < desiredPodCount {
-		// Create new pods
-		for i := currentPodCount; i < desiredPodCount; i++ {
-			for _, container := range currentRS.Spec.Template.Spec.Containers {
-				pod := &api.Pod{
-					ObjectMeta: api.ObjectMeta{
-						Name: generatePodNameFromReplicaSet(currentRS.Name),
-					},
-					Spec: api.PodSpec{
-						Containers: []api.Container{container},
-					},
-				}
-				if err := rsc.podRegistry.CreatePod(ctx, pod); err != nil {
-					return err
-				}
-			}
-		}
-		currentPodCount = desiredPodCount //
-		// Update ReplicaSet status
-		currentRS.Status.Replicas = int32(currentPodCount)
-		return rsc.replicaSetRegistry.Update(ctx, currentRS)
-
-	} else if currentPodCount > desiredPodCount {
-		// TODO: Implement pod deletion logic if needed
-		currentPodCount = desiredPodCount
-		// Update ReplicaSet status
-		currentRS.Status.Replicas = int32(currentPodCount)
-		return rsc.replicaSetRegistry.Update(ctx, currentRS)
-	}
-
-	return nil
+	// TODO(student):
+	// 1. Fetch the latest ReplicaSet object from the registry.
+	//    Example:
+	//    // currentRS, err := rsc.replicaSetRegistry.Get(ctx, rs.Name)
+	//    // if err != nil {
+	//    //     return err
+	//    // }
+	//
+	// 2. List pods and determine which belong to this ReplicaSet.
+	//    Example:
+	//    // allPods, err := rsc.podRegistry.ListPods(ctx)
+	//    // activePods, err := rsc.getPodsForReplicaSet(currentRS, allPods, api.IsPodActiveAndOwnedBy)
+	//
+	// 3. Compare desired replicas vs actual active pods.
+	//    Example:
+	//    // current := len(activePods)
+	//    // desired := int(currentRS.Spec.Replicas)
+	//
+	// 4. Scale up by creating pods from the template; update status.
+	//    Example:
+	//    // pod := &api.Pod{ObjectMeta: api.ObjectMeta{Name: generatePodNameFromReplicaSet(currentRS.Name)}, Spec: currentRS.Spec.Template.Spec}
+	//    // if err := rsc.podRegistry.CreatePod(ctx, pod); err != nil { return err }
+	//    // current++
+	//
+	// 5. (Optional) scale down if too many pods; always update ReplicaSet status.
+	//    Example:
+	//    // currentRS.Status.Replicas = int32(current)
+	//    // return rsc.replicaSetRegistry.Update(ctx, currentRS)
+	panic("implement Reconcile")
 }
 
 func (rsc *ReplicaSetController) getPodsForReplicaSet(
@@ -86,14 +62,16 @@ func (rsc *ReplicaSetController) getPodsForReplicaSet(
 	allPods []*api.Pod,
 	condition func(*api.Pod, *api.ObjectMeta) bool,
 ) ([]*api.Pod, error) {
-	var activePods []*api.Pod
-	for _, pod := range allPods {
-		if condition(pod, &rs.ObjectMeta) {
-			activePods = append(activePods, pod)
-		}
-	}
-
-	return activePods, nil
+	// TODO(student): filter pods that satisfy the provided ownership/active condition.
+	// Example:
+	// // var result []*api.Pod
+	// // for _, pod := range allPods {
+	// //     if condition(pod, &rs.ObjectMeta) {
+	// //         result = append(result, pod)
+	// //     }
+	// // }
+	// // return result, nil
+	panic("implement getPodsForReplicaSet")
 }
 
 func (rsc *ReplicaSetController) getPodsOwnedBy(rs *api.ReplicaSet, pods []*api.Pod) ([]*api.Pod, error) {
