@@ -1,0 +1,7 @@
+// Module-specific dependencies or configurations can go here.
+// Most common settings are inherited from the root build.gradle.
+
+test {
+    // Run tests sequentially to avoid port conflicts
+    maxParallelForks = 1
+}

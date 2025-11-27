@@ -3,3 +3,8 @@ rootProject.name = 'bangaloreworkshop'
 // Include sections
 include 'section03-erasure-coding'
 
+include 'section04-kafka:module1'
+include 'section04-kafka:module2'
+include 'section04-kafka:module3'
+include 'section04-kafka:module4'
+
