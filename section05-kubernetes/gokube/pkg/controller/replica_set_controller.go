@@ -54,7 +54,58 @@ func (rsc *ReplicaSetController) Reconcile(ctx context.Context, rs *api.ReplicaS
 	//    Example:
 	//    // currentRS.Status.Replicas = int32(current)
 	//    // return rsc.replicaSetRegistry.Update(ctx, currentRS)
-	panic("implement Reconcile")
+	currentRS, err := rsc.replicaSetRegistry.Get(ctx, rs.Name)
+	if err != nil {
+		return err
+	}
+
+	// Get all pods
+	allPods, err := rsc.podRegistry.ListPods(ctx)
+	if err != nil {
+		return err
+	}
+
+	// Get active pods for this ReplicaSet
+	activePods, err := rsc.getPodsForReplicaSet(currentRS, allPods, api.IsPodActiveAndOwnedBy)
+	if err != nil {
+		return err
+	}
+
+	// Compare current pod count with desired replica count
+	currentPodCount := len(activePods)
+	desiredPodCount := int(currentRS.Spec.Replicas)
+
+	if currentPodCount < desiredPodCount {
+		// Create new pods
+		for i := currentPodCount; i < desiredPodCount; i++ {
+			for _, container := range currentRS.Spec.Template.Spec.Containers {
+				pod := &api.Pod{
+					ObjectMeta: api.ObjectMeta{
+						Name: generatePodNameFromReplicaSet(currentRS.Name),
+					},
+					Spec: api.PodSpec{
+						Containers: []api.Container{container},
+					},
+				}
+				if err := rsc.podRegistry.CreatePod(ctx, pod); err != nil {
+					return err
+				}
+			}
+		}
+		currentPodCount = desiredPodCount //
+		// Update ReplicaSet status
+		currentRS.Status.Replicas = int32(currentPodCount)
+		return rsc.replicaSetRegistry.Update(ctx, currentRS)
+
+	} else if currentPodCount > desiredPodCount {
+		// TODO: Implement pod deletion logic if needed
+		currentPodCount = desiredPodCount
+		// Update ReplicaSet status
+		currentRS.Status.Replicas = int32(currentPodCount)
+		return rsc.replicaSetRegistry.Update(ctx, currentRS)
+	}
+
+	return nil
 }
 
 func (rsc *ReplicaSetController) getPodsForReplicaSet(
@@ -71,7 +122,17 @@ func (rsc *ReplicaSetController) getPodsForReplicaSet(
 	// //     }
 	// // }
 	// // return result, nil
-	panic("implement getPodsForReplicaSet")
+	// panic("implement getPodsForReplicaSet")
+	// Get current ReplicaSet state
+	var activePods []*api.Pod
+	for _, pod := range allPods {
+		if condition(pod, &rs.ObjectMeta) {
+			activePods = append(activePods, pod)
+		}
+	}
+
+	return activePods, nil
+
 }
 
 func (rsc *ReplicaSetController) getPodsOwnedBy(rs *api.ReplicaSet, pods []*api.Pod) ([]*api.Pod, error) {
