@@ -41,15 +41,20 @@ class ErasureEncodeTest {
             result = encode.encode(inputStream);
         }
 
+        System.out.println("File split into " + result);
+        for (ShardFile shardFile : result.shardFiles()) {
+            System.out.println("shardFile = " + shardFile);
+        }
         //Following demonstrates the scenario that we lost a few servers/disks <= no. of parity shards.
         deleteShardFiles(result);
-
+        //TODO:accept file name, so that the decoded file name can be derived from the source file name can be
         Path decodedFile = encode.decode(result.shardFiles(), result.totalSize(),
                 result.noOfDataShards(), result.noOfParityShards());
         byte[] decoded = Files.readAllBytes(decodedFile);
         assertArrayEquals(original, decoded);
-        Files.deleteIfExists(decodedFile);
-        deleteDirectory(result.directory());
+        System.out.println("decodedFilePath = " + decodedFile);
+//        Files.deleteIfExists(decodedFile);
+//        deleteDirectory(result.directory());
     }
 
     private static void deleteShardFiles(Result result) throws IOException {
