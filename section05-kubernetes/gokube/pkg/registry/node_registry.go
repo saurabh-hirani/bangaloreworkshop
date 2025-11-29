@@ -43,7 +43,20 @@ func (r *NodeRegistry) CreateNode(ctx context.Context, node *api.Node) error {
 	// 2. Fail with ErrNodeAlreadyExists if a node is already stored.
 	// 3. Validate the node spec (node.Validate) and map failures to ErrNodeInvalid.
 	// 4. Persist the node via r.storage.Create.
-	panic("implement CreateNode")
+	// panic("implement CreateNode")
+	key := generateKey(nodePrefix, node.Name)
+	existingNode := &api.Node{}
+
+	if err := r.storage.Get(ctx, key, existingNode); err == nil {
+		return fmt.Errorf("%w: %s", ErrNodeAlreadyExists, node.Name)
+	}
+
+	// Validate Node spec
+	if err := node.Validate(); err != nil {
+		return fmt.Errorf("%w: %v", ErrNodeInvalid, err)
+	}
+
+	return r.storage.Create(ctx, key, node)
 }
 
 // GetNode retrieves a Node by name
